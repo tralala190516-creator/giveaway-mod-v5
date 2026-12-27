@@ -112,45 +112,49 @@ public class ZoneScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mx, double my, int button) {
-        if (super.mouseClicked(mx, my, button)) return true;
-        if (Zone.movePanel && Panel.inside(mx, my, Zone.panelX == 0 && !Zone.panelPlaced ? width - Panel.W - 6 : Zone.panelX,
-                Zone.panelY == 0 && !Zone.panelPlaced ? 6 : Zone.panelY)) {
-            draggingPanel = true;
-            return true;
+    public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event) {
+        double mx = event.x();
+        double my = event.y();
+        if (Zone.movePanel) {
+            int px = Zone.panelPlaced ? Zone.panelX : width - Panel.W - 6;
+            int py = Zone.panelPlaced ? Zone.panelY : 6;
+            if (Panel.inside(mx, my, px, py)) {
+                draggingPanel = true;
+                return true;
+            }
         }
-        if (Zone.moveText && TextHud.inside(mx, my, font)) {
+        if (Zone.moveText && Zone.textVisible && TextHud.inside(mx, my, font)) {
             draggingText = true;
             return true;
         }
-        return false;
+        return super.mouseClicked(event);
     }
 
     @Override
-    public boolean mouseDragged(double mx, double my, int button, double dragX, double dragY) {
+    public boolean mouseDragged(net.minecraft.client.input.MouseButtonEvent event, double dragX, double dragY) {
         if (draggingPanel) {
-            Zone.panelX = (int) mx - Panel.W / 2;
-            Zone.panelY = (int) my - 10;
+            Zone.panelX = (int) event.x() - Panel.W / 2;
+            Zone.panelY = (int) event.y() - 10;
             Zone.panelPlaced = true;
             return true;
         }
         if (draggingText) {
-            Zone.textX = (int) mx - 20;
-            Zone.textY = (int) my - 6;
+            Zone.textX = (int) event.x() - 20;
+            Zone.textY = (int) event.y() - 6;
             return true;
         }
-        return super.mouseDragged(mx, my, button, dragX, dragY);
+        return super.mouseDragged(event, dragX, dragY);
     }
 
     @Override
-    public boolean mouseReleased(double mx, double my, int button) {
+    public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event) {
         if (draggingPanel || draggingText) {
             draggingPanel = false;
             draggingText = false;
             Store.save();
             return true;
         }
-        return super.mouseReleased(mx, my, button);
+        return super.mouseReleased(event);
     }
 
     @Override
