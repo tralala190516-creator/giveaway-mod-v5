@@ -8,9 +8,6 @@ import net.minecraft.network.chat.Component;
 
 /** Giveaway Zone: Options, Tools a Text, plus cela obrazovka s animaciou. */
 public class ZoneScreen extends Screen {
-    private boolean draggingPanel;
-    private boolean draggingText;
-
     public ZoneScreen() { super(Component.literal("Giveaway Zone")); }
 
     @Override
@@ -112,49 +109,28 @@ public class ZoneScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event) {
-        double mx = event.x();
-        double my = event.y();
+    public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
+        int step = event.hasShiftDown() ? 20 : 4;
+        int key = event.key();
+        boolean handled = false;
         if (Zone.movePanel) {
-            int px = Zone.panelPlaced ? Zone.panelX : width - Panel.W - 6;
-            int py = Zone.panelPlaced ? Zone.panelY : 6;
-            if (Panel.inside(mx, my, px, py)) {
-                draggingPanel = true;
-                return true;
-            }
+            if (key == com.mojang.blaze3d.platform.InputConstants.KEY_LEFT) { Zone.panelX -= step; handled = true; }
+            if (key == com.mojang.blaze3d.platform.InputConstants.KEY_RIGHT) { Zone.panelX += step; handled = true; }
+            if (key == com.mojang.blaze3d.platform.InputConstants.KEY_UP) { Zone.panelY -= step; handled = true; }
+            if (key == com.mojang.blaze3d.platform.InputConstants.KEY_DOWN) { Zone.panelY += step; handled = true; }
         }
-        if (Zone.moveText && Zone.textVisible && TextHud.inside(mx, my, font)) {
-            draggingText = true;
-            return true;
+        if (Zone.moveText) {
+            if (key == com.mojang.blaze3d.platform.InputConstants.KEY_LEFT) { Zone.textX -= step; handled = true; }
+            if (key == com.mojang.blaze3d.platform.InputConstants.KEY_RIGHT) { Zone.textX += step; handled = true; }
+            if (key == com.mojang.blaze3d.platform.InputConstants.KEY_UP) { Zone.textY -= step; handled = true; }
+            if (key == com.mojang.blaze3d.platform.InputConstants.KEY_DOWN) { Zone.textY += step; handled = true; }
         }
-        return super.mouseClicked(event);
-    }
-
-    @Override
-    public boolean mouseDragged(net.minecraft.client.input.MouseButtonEvent event, double dragX, double dragY) {
-        if (draggingPanel) {
-            Zone.panelX = (int) event.x() - Panel.W / 2;
-            Zone.panelY = (int) event.y() - 10;
+        if (handled) {
             Zone.panelPlaced = true;
-            return true;
-        }
-        if (draggingText) {
-            Zone.textX = (int) event.x() - 20;
-            Zone.textY = (int) event.y() - 6;
-            return true;
-        }
-        return super.mouseDragged(event, dragX, dragY);
-    }
-
-    @Override
-    public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event) {
-        if (draggingPanel || draggingText) {
-            draggingPanel = false;
-            draggingText = false;
             Store.save();
             return true;
         }
-        return super.mouseReleased(event);
+        return super.keyPressed(event);
     }
 
     @Override
