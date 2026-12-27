@@ -20,9 +20,7 @@ public final class Art {
     public static void render(GuiGraphicsExtractor g, Font font, int width, int height) {
         List<String> names = new ArrayList<>(Zone.playerNames());
         int cx = width / 2, cy = height / 2;
-        g.centeredText(font, Zone.game().toUpperCase(), cx, 14, 0xFFFFD700);
         if (names.isEmpty()) {
-            g.centeredText(font, "Entries open - type " + Zone.joinCommand + " in chat", cx, cy, 0xFFAAAAAA);
             return;
         }
         long seed = Zone.seed() * 17L;
